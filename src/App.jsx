@@ -24,10 +24,10 @@ export default function App(){
  const [updateForm,setUpdateForm]=useState({note:'',expectedAt:''}), [login,setLogin]=useState({email:'',password:''}), [busy,setBusy]=useState(false), [warehouseBusy,setWarehouseBusy]=useState(false);
  const admin=profile?.role==='admin', warehouseId=profile?.warehouseId;
 
- useEffect(()=>{if(!firebaseReady)return;return onSnapshot(collection(db,'portals'),s=>setPortals(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setToast(e.message));},[]);
+ useEffect(()=>{if(!firebaseReady)return;return onSnapshot(collection(db,'portals'),s=>setPortals(s.docs.map(d=>({id:d.id,...d.data()}))),e=>{console.error('Firestore portals read failed:',e);setToast('portals read failed: '+(e?.code||'unknown')+' | '+(e?.message||'Unknown Firestore error')+' | project: '+(db?.app?.options?.projectId||'unknown'));});},[]);
  useEffect(()=>{ if(!firebaseReady){setAuthLoading(false);return;} const unsub=onAuthStateChanged(auth,async u=>{setUser(u); if(!u){setProfile(null);setAuthLoading(false);return;} try{const snap=await getDoc(doc(db,'users',u.uid));setProfile(snap.exists()?{uid:u.uid,...snap.data()}:null);}catch(e){setProfile(null);setToast(e.message);} setAuthLoading(false);}); return unsub;},[]);
  useEffect(()=>{if(!user||(!profile?.active&&!admin))return; const unsubs=[];
- const watch=(name,fn,constraints=[])=>unsubs.push(onSnapshot(query(collection(db,name),...constraints),s=>fn(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setToast(e.message)));
+ const watch=(name,fn,constraints=[])=>unsubs.push(onSnapshot(query(collection(db,name),...constraints),s=>fn(s.docs.map(d=>({id:d.id,...d.data()}))),e=>{const detail=name+' read failed: '+(e?.code||'unknown')+' | '+(e?.message||'Unknown Firestore error')+' | project: '+(db?.app?.options?.projectId||'unknown')+' | role: '+(profile?.role||'missing')+' | active: '+(profile?.active===undefined?'missing':String(profile.active));console.error('Firestore subscription denied:',detail,e);setToast(detail);}));
  watch('warehouses',setWarehouses);
  watch('portals',setPortals);
  watch('equipment',setEquipment,admin?[]:[where('warehouseId','==',warehouseId)]);
