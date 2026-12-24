@@ -43,7 +43,6 @@ export default function App(){
  useEffect(()=>{if(toast){const t=setTimeout(()=>setToast(''),4200);return()=>clearTimeout(t);}},[toast]);
  const warehouseNameOf=id=>warehouses.find(w=>w.id===id)?.name||'Unassigned';
  const canManageCase=c=>!!c&&(admin||(profile?.role==='warehouse'&&profile?.active===true&&profile?.warehouseId===c.warehouseId));
- const equipmentCaseStats=scopedEquipment.map(eq=>{const related=scopedCases.filter(c=>c.equipmentId===eq.id);const totalHours=related.reduce((sum,cs)=>{const start=asDate(cs.reportedAt)||asDate(cs.createdAt);const end=asDate(cs.resolvedAt)||new Date();return sum+(start?Math.max(0,(end-start)/36e5):0);},0);const latest=related.reduce((last,cs)=>{const d=asDate(cs.reportedAt)||asDate(cs.createdAt);return d&&(!last||d>last)?d:last;},null);return {...eq,downtimeCount:related.length,totalDowntimeHours:Math.round(totalHours),lastDowntime:latest};}).sort((a,b)=>b.downtimeCount-a.downtimeCount);
  const activeCases=cases.filter(c=>c.status!=='resolved');
  const resolvedCases=cases.filter(c=>c.status==='resolved');
  const avgHours=resolvedCases.length?Math.round(resolvedCases.reduce((n,c)=>n+Math.max(0,(c.resolvedAt?.toDate?.()?.getTime?.()||Date.now())-(c.createdAt?.toDate?.()?.getTime?.()||Date.now()))/36e5,0)/resolvedCases.length):0;
@@ -52,6 +51,7 @@ export default function App(){
  const scopedActiveCases=scopedCases.filter(c=>c.status!=='resolved');
  const scopedResolvedCases=scopedCases.filter(c=>c.status==='resolved');
  const scopedAvgHours=scopedResolvedCases.length?Math.round(scopedResolvedCases.reduce((n,c)=>n+Math.max(0,((asDate(c.resolvedAt)||new Date()).getTime()-(asDate(c.reportedAt)||asDate(c.createdAt)||new Date()).getTime())/36e5),0)/scopedResolvedCases.length):0;
+ const equipmentCaseStats=scopedEquipment.map(eq=>{const related=scopedCases.filter(c=>c.equipmentId===eq.id);const totalHours=related.reduce((sum,cs)=>{const start=asDate(cs.reportedAt)||asDate(cs.createdAt);const end=asDate(cs.resolvedAt)||new Date();return sum+(start?Math.max(0,(end-start)/36e5):0);},0);const latest=related.reduce((last,cs)=>{const d=asDate(cs.reportedAt)||asDate(cs.createdAt);return d&&(!last||d>last)?d:last;},null);return {...eq,downtimeCount:related.length,totalDowntimeHours:Math.round(totalHours),lastDowntime:latest};}).sort((a,b)=>b.downtimeCount-a.downtimeCount);
  const filteredEquipment=scopedEquipment.filter(e=>(e.name+' '+e.modelNumber+' '+e.serialNumber+' '+e.business+' '+warehouseNameOf(e.warehouseId)).toLowerCase().includes(search.toLowerCase()));
  const filteredCases=scopedCases.filter(c=>(c.caseNo+' '+c.equipmentName+' '+c.issue+' '+c.status+' '+(c.warehouseName||warehouseNameOf(c.warehouseId))).toLowerCase().includes(search.toLowerCase()));
  const breachCases=cases.filter(c=>c.status!=='resolved'&&c.expectedAt&&new Date(c.expectedAt).getTime()<Date.now());
