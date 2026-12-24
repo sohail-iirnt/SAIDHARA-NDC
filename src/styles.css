@@ -135,3 +135,46 @@
 .hub-generic-visual:has(.hub-tile-image){background:#20364d}
 .hub-generic-visual:has(.hub-tile-image)::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(15,28,48,.12),rgba(15,28,48,.62));z-index:0;pointer-events:none}
 .hub-generic-visual .hub-tile-code{z-index:2}
+
+
+/* WebApps Hub: balanced responsive application directory and centered MHE logo artwork */
+.hub-top{height:clamp(66px,5.2vw,76px);padding:0 clamp(18px,4.2vw,68px)}
+.hub-main{width:min(1440px,calc(100% - clamp(32px,8vw,128px)));padding:clamp(25px,3.2vw,46px) 0 34px}
+.hub-welcome{margin-bottom:clamp(25px,3vw,38px)}
+.hub-welcome h1{font-size:clamp(32px,4vw,49px);letter-spacing:-1.6px;margin:9px 0}
+.hub-welcome p{max-width:650px;font-size:13px}
+.hub-menu-head{margin-bottom:17px}
+.hub-menu-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(14px,1.5vw,20px);align-items:stretch}
+.hub-app-tile{min-height:318px;border-radius:15px}
+.hub-tile-visual{height:clamp(150px,14vw,190px);flex:0 0 auto}
+.hub-tile-copy{padding:17px 18px 18px}
+.hub-tile-copy h3{font-size:clamp(15px,1.25vw,17px);line-height:1.35}
+.hub-tile-copy p{min-height:42px;font-size:11px}
+.hub-mhe-visual{background:linear-gradient(135deg,#132b43,#31566b 68%,#456b78);color:#f0c879}
+.hub-mhe-image{object-fit:contain;object-position:center;padding:16px;box-sizing:border-box;background:transparent}
+.hub-mhe-visual .hub-tile-code{z-index:2}
+.mhe-directory-row{background:linear-gradient(110deg,#f7fafc,#fff);border:1px solid #e4eaf0;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.mhe-directory-thumb{width:58px;height:48px;flex:0 0 58px;border-radius:9px;background:linear-gradient(135deg,#142b43,#31566b);display:grid;place-items:center;color:#edc16f;overflow:hidden}
+.mhe-directory-thumb img{display:block;width:100%;height:100%;object-fit:contain;padding:5px;box-sizing:border-box}
+@media(max-width:760px){
+ .hub-main{width:calc(100% - 36px);padding:28px 0 26px}
+ .hub-welcome{margin-bottom:25px}
+ .hub-welcome h1{font-size:clamp(31px,6vw,42px)}
+ .hub-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .hub-app-tile{min-height:300px}
+ .hub-tile-visual{height:clamp(132px,24vw,165px)}
+ .hub-tile-copy{padding:14px}
+ .hub-tile-copy p{min-height:54px}
+}
+@media(max-width:540px){
+ .hub-top{height:64px;padding:0 17px}
+ .hub-main{width:calc(100% - 30px);padding-top:24px}
+ .hub-welcome h1{font-size:34px;letter-spacing:-1.2px}
+ .hub-welcome p{font-size:12px;line-height:1.65}
+ .hub-menu-grid{grid-template-columns:1fr;gap:12px}
+ .hub-app-tile{min-height:0}
+ .hub-tile-visual{height:150px}
+ .hub-tile-copy p{min-height:0}
+ .hub-footer{padding:14px 17px;gap:9px}
+ .mhe-directory-row{align-items:center}
+}
