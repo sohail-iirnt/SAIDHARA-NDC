@@ -51,3 +51,65 @@
 @media(max-width:900px){.collapse-button{display:none!important}.sidebar-collapsed .sidebar{width:258px;padding:25px 17px 16px}.sidebar-collapsed .main-area{margin-left:0}.sidebar-collapsed .side-brand{justify-content:flex-start;padding:0 7px 25px}.sidebar-collapsed .side-brand>div:nth-child(2),.sidebar-collapsed .workspace-chip,.sidebar-collapsed .nav-label,.sidebar-collapsed .nav-link span,.sidebar-collapsed .help-card,.sidebar-collapsed .profile-meta{display:initial}.sidebar-collapsed .workspace-chip{display:flex}.sidebar-collapsed .nav-label{display:block}.sidebar-collapsed .nav-link{justify-content:flex-start;padding:12px 11px}.sidebar-collapsed .profile-mini{justify-content:flex-start}.sidebar-collapsed .profile-mini .icon-button{display:grid}}
 @media(max-width:760px){.hub-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mhe-login-layout{grid-template-columns:1fr;gap:24px;padding:34px 0}.mhe-login-story{min-height:300px}.mhe-login-story h1{font-size:48px}.mhe-login-orbit{right:5px;bottom:5px;width:120px;height:120px}.mhe-login-panel{max-width:520px;width:100%;margin:0 auto}}
 @media(max-width:520px){.hub-top{height:66px;padding:0 17px}.hub-top-meta{font-size:7px}.hub-main{width:calc(100% - 34px);padding-top:40px}.hub-welcome{margin-bottom:32px}.hub-welcome h1{font-size:38px}.hub-menu-grid{grid-template-columns:1fr;gap:13px}.hub-tile-visual{height:128px}.hub-footer{padding:15px 17px;gap:12px;flex-wrap:wrap;font-size:7px}.mhe-login-screen{padding:0 18px}.mhe-login-top{height:68px}.mhe-login-story{min-height:265px}.mhe-login-story h1{font-size:43px}.mhe-login-story>p{font-size:11px}.mhe-login-orbit{opacity:.15}.mhe-login-panel{padding:24px 20px}.mhe-login-footer{font-size:7px}}
+
+
+/* MHE usability refinement: readable type scale, clear filters and reliable sidebar footer */
+.app-shell{font-size:14px}
+.sidebar{overflow-y:auto;overscroll-behavior:contain}
+.sidebar nav{flex:0 0 auto}
+.side-bottom{flex-shrink:0;margin-top:auto;padding-top:10px}
+.side-bottom .help-card{font-size:12px;padding:12px;margin-bottom:12px}
+.side-bottom .profile-mini{position:sticky;bottom:0;background:#111d32;padding:13px 2px 5px;z-index:2}
+.nav-link{font-size:14px;min-height:43px}
+.hub-nav-link{margin:0 0 10px;width:100%;flex-shrink:0}
+.page-content{font-size:14px}
+.page-intro h1{font-size:clamp(25px,2.4vw,32px)}
+.page-intro p,.hero-content p{font-size:14px;line-height:1.7}
+.eyebrow{font-size:10px;letter-spacing:1.4px}
+.panel{padding:20px}
+.panel-head h3{font-size:16px}
+.panel-head p{font-size:12px}
+.stat-card{padding:17px;gap:12px}
+.stat-card span{font-size:12px}
+.stat-card b{font-size:25px}
+.stat-icon{width:43px;height:43px}
+.toolbar{flex-wrap:wrap;justify-content:flex-start;gap:12px}
+.search-box{height:44px;width:min(470px,100%)}
+.search-box input{font-size:14px}
+.filter-control{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 11px;border:1px solid #dfe6ed;border-radius:9px;background:#fff;color:#53677d;font-size:13px;font-weight:700}
+.filter-control svg{color:#448f88;flex-shrink:0}
+.filter-control select{min-width:150px;border:0;background:transparent;outline:0;color:#2e4358;font-size:13px;font-weight:700;padding:5px 4px}
+.analytics-filter{align-self:flex-end}
+.table-wrap th{font-size:11px;padding:13px 12px}
+.table-wrap td{font-size:13px;padding:14px 12px;line-height:1.45}
+.table-wrap td b{font-size:13px}
+.case-id-button{border:0;background:transparent;padding:0;font:800 13px Manrope;color:#287f7d;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.case-id-button:hover{color:#165a5a}
+.downtime-counter{display:inline-block;min-width:145px;color:#314d62;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.equipment-card{padding:19px}
+.equipment-card h3{font-size:18px}
+.equipment-type{font-size:13px}
+.equipment-card .serial,.equipment-spec{font-size:12px;line-height:1.6}
+.equipment-details{font-size:12px;gap:10px}
+.equipment-details span{font-size:12px;line-height:1.45}
+.form-grid label,.case-update-form label{font-size:13px}
+.form-grid input,.form-grid select,.form-grid textarea,.case-update-form textarea,.case-update-form input,.inline-add input{font-size:14px;padding:12px}
+.field-hint{font-size:12px;line-height:1.6}
+.modal-card{padding:26px}
+.modal-head h2{font-size:23px}
+.case-summary h3{font-size:19px}
+.case-summary p{font-size:13px;line-height:1.6}
+.case-facts small{font-size:11px}
+.case-facts b{font-size:13px;line-height:1.5}
+.timeline-title,.case-update-form h4{font-size:15px}
+.timeline-item b{font-size:13px}
+.timeline-item p{font-size:13px;line-height:1.6}
+.timeline-item small{font-size:11px}
+.case-update-form textarea{min-height:78px}
+.update-actions button{font-size:12px;min-height:40px}
+.primary,.secondary,.text-button,.report-button{font-size:13px}
+.count-chip{font-size:10px}
+.directory-row b{font-size:13px}
+.directory-row small{font-size:11px}
+@media(max-width:900px){.sidebar{overflow-y:auto}.side-bottom .profile-mini{position:static}}
+@media(max-width:620px){.panel{padding:15px}.toolbar{align-items:stretch}.filter-control{width:100%;justify-content:space-between}.filter-control select{flex:1;max-width:65%}.table-wrap td{font-size:12px;padding:11px 9px}.downtime-counter{min-width:130px}.modal-card{padding:18px}.case-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
