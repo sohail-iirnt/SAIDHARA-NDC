@@ -38,7 +38,9 @@ service cloud.firestore {
       }
     }
     match /portals/{portalId} {
-      allow read: if activeUser();
+      // Portal directory metadata is public so the WebApps home can render before sign-in.
+      // Keep portal documents limited to non-sensitive display fields.
+      allow read: if true;
       allow create, update, delete: if isAdmin();
     }
     match /settings/{settingId} {
