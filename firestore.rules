@@ -21,13 +21,13 @@ service cloud.firestore {
     // Explicit active:false continues to disable admin access.
     function isAdmin() {
       return userDocExists()
-        && userDoc().role == 'admin'
-        && (!('active' in userDoc()) || userDoc().active == true);
+        && userDoc().get('role', '') == 'admin'
+        && userDoc().get('active', true) == true;
     }
 
     function activeUser() {
-      return userDocExists()
-        && (userDoc().active == true || isAdmin());
+      return isAdmin()
+        || (userDocExists() && userDoc().get('active', false) == true);
     }
 
     function isWarehouseUser() {
