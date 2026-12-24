@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { initializeApp } from 'firebase/app';
-import { getAuth, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, Timestamp } from 'firebase/auth';
+import { getAuth, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail } from 'firebase/auth';
 import { collection, addDoc, updateDoc, deleteDoc, doc, getDoc, getDocs, onSnapshot, orderBy, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { auth, db, firebaseReady } from './firebase';
 import { Activity, ArrowLeft, ArrowUpRight, BatteryCharging, Bell, Building2, CalendarClock, CheckCircle2, ChevronRight, CircleAlert, ClipboardList, Clock3, Factory, Forklift, Gauge, LayoutDashboard, LogOut, Menu, Plus, Search, Settings, ShieldCheck, Truck, Users, Wrench, X, Zap } from 'lucide-react';
