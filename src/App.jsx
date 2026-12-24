@@ -26,7 +26,7 @@ export default function App(){
 
  useEffect(()=>{if(!firebaseReady)return;return onSnapshot(collection(db,'portals'),s=>setPortals(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setToast(e.message));},[]);
  useEffect(()=>{ if(!firebaseReady){setAuthLoading(false);return;} const unsub=onAuthStateChanged(auth,async u=>{setUser(u); if(!u){setProfile(null);setAuthLoading(false);return;} try{const snap=await getDoc(doc(db,'users',u.uid));setProfile(snap.exists()?{uid:u.uid,...snap.data()}:null);}catch(e){setProfile(null);setToast(e.message);} setAuthLoading(false);}); return unsub;},[]);
- useEffect(()=>{if(!user||!profile?.active)return; const unsubs=[];
+ useEffect(()=>{if(!user||(!profile?.active&&!admin))return; const unsubs=[];
  const watch=(name,fn,constraints=[])=>unsubs.push(onSnapshot(query(collection(db,name),...constraints),s=>fn(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setToast(e.message)));
  watch('warehouses',setWarehouses);
  watch('portals',setPortals);
