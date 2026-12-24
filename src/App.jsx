@@ -11,7 +11,7 @@ const downtimeParts = c => { const start=asDate(c.reportedAt)||asDate(c.createdA
 const dateInput = d => { const x=new Date(d); return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,16); };
 const blankEquipment = {name:'',specification:'',warehouseId:'',business:'',bcLcCc:'',additionalBattery:'No',modelNumber:'',serialNumber:'',yearOfManufacturing:''};
 const blankCase = {issue:'',remarks:'',loggerName:'',reportedAt:'',expectedAt:''};
-const statusLabel = s => ({reported:'Reported',technician_called:'Technician called',parts_required:'Parts required / revisit',resolved:'Resolved & working'}[s] || s);
+const statusLabel = s => ({reported:'Reported',technician_called:'Technician called',parts_required:'Parts required / revisit',resolved:'Resolved & working',case_edited:'Reported details corrected'}[s] || s);
 const IconTile = ({children}) => <span className="icon-tile">{children}</span>;
 
 export default function App(){
