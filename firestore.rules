@@ -1,91 +1,109 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
+    // Permanent bootstrap administrator. This is the UID reported by the
+    // authenticated admin session in the permission-denied diagnostics.
+    // Keep this UID protected in Firebase Authentication.
+    function isRootAdmin() {
+      return request.auth != null
+        && request.auth.uid == '5d1emWlsbld4WMsrwpNYp0W8jAd2';
     }
 
-    function userDocPath() {
-      return /databases/$(database)/documents/users/$(request.auth.uid);
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
     }
 
-    function userDocExists() {
-      return signedIn() && exists(userDocPath());
+    function hasProfile() {
+      return request.auth != null
+        && exists(userPath(request.auth.uid));
     }
 
-    function userDoc() {
-      return get(userDocPath()).data;
+    function profile() {
+      return get(userPath(request.auth.uid)).data;
     }
 
-    // Legacy admin profiles without an "active" field remain valid.
-    // Explicit active:false continues to disable admin access.
+    // Root admin is explicitly trusted; additional admins are authorized by
+    // their own persisted Firestore profile. Legacy admins without active are
+    // allowed, while active:false always revokes admin access.
     function isAdmin() {
-      return userDocExists()
-        && userDoc().role == 'admin'
-        && (!('active' in userDoc()) || userDoc().active == true);
+      return isRootAdmin()
+        || (hasProfile()
+          && profile().role == 'admin'
+          && (!('active' in profile()) || profile().active == true));
     }
 
-    function activeUser() {
-      return userDocExists()
-        && (userDoc().active == true || isAdmin());
+    function isActiveUser() {
+      return isAdmin()
+        || (hasProfile() && profile().active == true);
     }
 
     function isWarehouseUser() {
-      return activeUser() && userDoc().role == 'warehouse';
+      return hasProfile()
+        && profile().active == true
+        && profile().role == 'warehouse'
+        && profile().warehouseId is string
+        && profile().warehouseId.size() > 0;
     }
 
     match /users/{uid} {
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow get: if request.auth != null
+        && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
       allow create, update, delete: if isAdmin();
     }
 
     match /warehouses/{warehouseId} {
-      allow read: if activeUser();
+      allow read: if isActiveUser();
       allow create, update, delete: if isAdmin();
     }
 
     match /equipment/{equipmentId} {
       allow read: if isAdmin()
-        || (isWarehouseUser() && resource.data.warehouseId == userDoc().warehouseId);
+        || (isWarehouseUser()
+          && resource.data.warehouseId == profile().warehouseId);
       allow create, update, delete: if isAdmin();
     }
 
     match /downtimeCases/{caseId} {
       allow read: if isAdmin()
-        || (isWarehouseUser() && resource.data.warehouseId == userDoc().warehouseId);
+        || (isWarehouseUser()
+          && resource.data.warehouseId == profile().warehouseId);
 
       allow create: if isWarehouseUser()
-        && request.resource.data.warehouseId == userDoc().warehouseId
+        && request.resource.data.warehouseId == profile().warehouseId
         && request.resource.data.status == 'reported';
 
       allow update: if isAdmin()
         || (isWarehouseUser()
-          && resource.data.warehouseId == userDoc().warehouseId
+          && resource.data.warehouseId == profile().warehouseId
           && request.resource.data.warehouseId == resource.data.warehouseId);
 
       allow delete: if isAdmin();
 
       match /updates/{updateId} {
+        function parentCase() {
+          return get(/databases/$(database)/documents/downtimeCases/$(caseId)).data;
+        }
+
         allow read: if isAdmin()
           || (isWarehouseUser()
-            && get(/databases/$(database)/documents/downtimeCases/$(caseId)).data.warehouseId == userDoc().warehouseId);
+            && parentCase().warehouseId == profile().warehouseId);
 
         allow create: if isAdmin()
           || (isWarehouseUser()
-            && get(/databases/$(database)/documents/downtimeCases/$(caseId)).data.warehouseId == userDoc().warehouseId);
+            && parentCase().warehouseId == profile().warehouseId);
 
         allow update, delete: if false;
       }
     }
 
     match /portals/{portalId} {
-      // Keep portal documents limited to non-sensitive public display metadata.
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
 
     match /settings/{settingId} {
-      allow read: if activeUser();
+      allow read: if isActiveUser();
       allow create, update, delete: if isAdmin();
     }
   }
