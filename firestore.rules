@@ -1,48 +1,89 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function userDoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
-    function activeUser() { return signedIn() && userDoc().active == true; }
-    function isAdmin() { return activeUser() && userDoc().role == 'admin'; }
-    function isWarehouseUser() { return activeUser() && userDoc().role == 'warehouse'; }
-    function assignedWarehouse(warehouseId) { return isWarehouseUser() && userDoc().warehouseId == warehouseId; }
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDocPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function userDocExists() {
+      return signedIn() && exists(userDocPath());
+    }
+
+    function userDoc() {
+      return get(userDocPath()).data;
+    }
+
+    // Legacy admin profiles without an "active" field remain valid.
+    // Explicit active:false continues to disable admin access.
+    function isAdmin() {
+      return userDocExists()
+        && userDoc().role == 'admin'
+        && (!('active' in userDoc()) || userDoc().active == true);
+    }
+
+    function activeUser() {
+      return userDocExists()
+        && (userDoc().active == true || isAdmin());
+    }
+
+    function isWarehouseUser() {
+      return activeUser() && userDoc().role == 'warehouse';
+    }
 
     match /users/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow create, update, delete: if isAdmin();
     }
+
     match /warehouses/{warehouseId} {
       allow read: if activeUser();
       allow create, update, delete: if isAdmin();
     }
+
     match /equipment/{equipmentId} {
-      allow read: if isAdmin() || (isWarehouseUser() && resource.data.warehouseId == userDoc().warehouseId);
+      allow read: if isAdmin()
+        || (isWarehouseUser() && resource.data.warehouseId == userDoc().warehouseId);
       allow create, update, delete: if isAdmin();
     }
+
     match /downtimeCases/{caseId} {
-      allow read: if isAdmin() || (isWarehouseUser() && resource.data.warehouseId == userDoc().warehouseId);
+      allow read: if isAdmin()
+        || (isWarehouseUser() && resource.data.warehouseId == userDoc().warehouseId);
+
       allow create: if isWarehouseUser()
         && request.resource.data.warehouseId == userDoc().warehouseId
         && request.resource.data.status == 'reported';
-      allow update: if isAdmin() || (isWarehouseUser()
-        && resource.data.warehouseId == userDoc().warehouseId
-        && request.resource.data.warehouseId == resource.data.warehouseId);
+
+      allow update: if isAdmin()
+        || (isWarehouseUser()
+          && resource.data.warehouseId == userDoc().warehouseId
+          && request.resource.data.warehouseId == resource.data.warehouseId);
+
       allow delete: if isAdmin();
+
       match /updates/{updateId} {
-        allow read: if isAdmin() || (isWarehouseUser()
-          && get(/databases/$(database)/documents/downtimeCases/$(caseId)).data.warehouseId == userDoc().warehouseId);
-        allow create: if isAdmin() || (isWarehouseUser()
-          && get(/databases/$(database)/documents/downtimeCases/$(caseId)).data.warehouseId == userDoc().warehouseId);
+        allow read: if isAdmin()
+          || (isWarehouseUser()
+            && get(/databases/$(database)/documents/downtimeCases/$(caseId)).data.warehouseId == userDoc().warehouseId);
+
+        allow create: if isAdmin()
+          || (isWarehouseUser()
+            && get(/databases/$(database)/documents/downtimeCases/$(caseId)).data.warehouseId == userDoc().warehouseId);
+
         allow update, delete: if false;
       }
     }
+
     match /portals/{portalId} {
-      // Portal directory metadata is public so the WebApps home can render before sign-in.
-      // Keep portal documents limited to non-sensitive display fields.
+      // Keep portal documents limited to non-sensitive public display metadata.
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
+
     match /settings/{settingId} {
       allow read: if activeUser();
       allow create, update, delete: if isAdmin();
